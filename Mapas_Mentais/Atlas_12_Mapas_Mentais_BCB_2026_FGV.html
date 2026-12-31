@@ -1,0 +1,348 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<title>Atlas dos 12 Mapas Mentais — Auditor BCB 2026 (Inteligência de Dados)</title>
+<style>
+  @page { size: 297mm 210mm; margin: 0; }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: "Source Sans 3", "Segoe UI", system-ui, sans-serif; background: #ebe6dc; color: #1c1917; }
+  .nav-bar { position: sticky; top: 0; z-index: 99; background: #102033; padding: 12px 18px; display: flex; flex-wrap: wrap; gap: 6px; border-bottom: 2px solid #b08d57; box-shadow: 0 8px 24px rgba(16, 32, 51, 0.18); }
+  .nav-bar a { color: #efe8da; text-decoration: none; font-size: 12px; letter-spacing: .01em; padding: 6px 10px; border-radius: 999px; background: rgba(255,255,255,0.06); border: 1px solid rgba(255,255,255,0.08); }
+  .nav-bar a:hover { background: #b08d57; color: #102033; font-weight: 700; }
+  .page { width: 297mm; height: 210mm; margin: 22px auto; background: #ffffff; padding: 12mm 14mm; display: flex; flex-direction: column; justify-content: space-between; box-shadow: 0 16px 40px rgba(16, 32, 51, 0.16); page-break-after: always; border: 1px solid #e4ddd0; }
+  .topbar { color: #fff; padding: 10px 16px; border-radius: 8px; display: flex; justify-content: space-between; align-items: center; }
+  .num-pill { background: rgba(255,255,255,0.2); padding: 3px 9px; border-radius: 4px; font-weight: 800; font-size: 12px; margin-right: 8px; }
+  .badge { font-size: 13px; font-weight: 600; }
+  .tb-right { font-size: 11px; letter-spacing: 0.6px; opacity: 0.9; font-weight: 600; }
+  .center-node { text-align: center; font-size: 23px; font-weight: 800; padding: 10px 20px; border: 3px solid; border-radius: 10px; background: #f8fafc; margin: 10px auto 8px auto; width: 78%; }
+  .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; flex: 1; margin: 6px 0; }
+  .branch { background: #f8fafc; border: 1px solid #cbd5e1; border-radius: 8px; padding: 12px 14px; display: flex; flex-direction: column; justify-content: flex-start; }
+  .b-title { font-size: 14px; font-weight: 800; color: #0f172a; padding-left: 10px; margin-bottom: 8px; text-transform: uppercase; letter-spacing: 0.3px; }
+  ul { list-style: none; padding-left: 4px; }
+  li { font-size: 12.5px; line-height: 1.45; margin-bottom: 5px; padding-left: 14px; position: relative; color: #334155; }
+  li::before { content: "▸"; position: absolute; left: 0; color: #1E5288; font-weight: 700; }
+  .trap-box { background: #fef3c7; border-left: 6px solid #d97706; padding: 10px 14px; border-radius: 6px; font-size: 12.5px; color: #78350f; line-height: 1.4; }
+  @media print {
+    body { background: #fff; }
+    .nav-bar { display: none; }
+    .page { margin: 0; box-shadow: none; }
+  }
+</style>
+</head>
+<body>
+<nav class="nav-bar"><a href="#map-01">01. Língua Portuguesa (FGV)</a><a href="#map-02">02. Língua Inglesa (Economia &amp; TI)</a><a href="#map-03">03. Raciocínio Lógico Matemático</a><a href="#map-04">04. Legislação e Ética</a><a href="#map-05">05. Arquitetura, Modelagem &amp; SQL</a><a href="#map-06">06. Programação (Python/R) &amp; Eng. Software</a><a href="#map-07">07. Engenharia, Integração &amp; Big Data</a><a href="#map-08">08. Estatística, Econometria &amp; Inferência</a><a href="#map-09">09. BI, Power BI &amp; Visualização</a><a href="#map-10">10. Machine Learning, Deep Learning &amp; IA</a><a href="#map-11">11. Governança, LGPD &amp; Segurança</a><a href="#map-12">12. Inteligência de Decisão &amp; Setor Público</a></nav>
+
+    <section class="page" id="map-01">
+      <div class="topbar" style="background:#1E5288;">
+        <div class="tb-left"><span class="num-pill">MAPA 01/12</span> <span class="badge">Módulo I — 10 Questões</span></div>
+        <div class="tb-right">AUDITOR BCB 2026 — PERFIL 3: INTELIGÊNCIA DE DADOS (FGV)</div>
+      </div>
+      <div class="center-node" style="border-color:#1E5288; color:#1E5288;">Língua Portuguesa (FGV)</div>
+      <div class="grid">
+        <div class="branch">
+          <div class="b-title" style="border-left: 5px solid #1E5288;">Interpretação &amp; Inferência</div>
+          <ul><li>Ideia central vs. extrapolação</li><li>Pressupostos e subentendidos</li><li>Tipologia: dissertativo-argumentativo</li><li>Foco FGV: semântica contextual</li></ul>
+        </div>
+        <div class="branch">
+          <div class="b-title" style="border-left: 5px solid #1E5288;">Coesão &amp; Conectores</div>
+          <ul><li>Embora = Conquanto (concessão)</li><li>Porquanto (causa) vs. Portanto (conclusão)</li><li>Referenciação e eliminação de ambiguidade</li><li>Tempos/modos verbais (contrafactual)</li></ul>
+        </div>
+        <div class="branch">
+          <div class="b-title" style="border-left: 5px solid #1E5288;">Reescrita &amp; Sintaxe</div>
+          <ul><li>Voz ativa ↔ voz passiva sem mudar sentido</li><li>Oração adjetiva explicativa (vírgula) vs. restritiva</li><li>Concordância: Haver/Fazer impessoal; Tratar-se de</li><li>Próclise obrigatória com pronome relativo &#x27;que&#x27;</li></ul>
+        </div>
+        <div class="branch">
+          <div class="b-title" style="border-left: 5px solid #1E5288;">Crase &amp; Regência</div>
+          <ul><li>Regência + artigo feminino (à resolução)</li><li>Proibido antes de verbo, masculino e &#x27;todas&#x27;</li><li>Atenção a &#x27;a&#x27; singular + plural sem crase</li></ul>
+        </div></div>
+      <div class="trap-box"><strong>⚡ PEGADINHA FGV: Nunca estude Português FGV por outras bancas. A banca cobra valor lógico de conectores, reescrita sem perda de sentido e ambiguidade referencial.</strong></div>
+    </section>
+
+    <section class="page" id="map-02">
+      <div class="topbar" style="background:#1E5288;">
+        <div class="tb-left"><span class="num-pill">MAPA 02/12</span> <span class="badge">Módulo I — 8 Questões</span></div>
+        <div class="tb-right">AUDITOR BCB 2026 — PERFIL 3: INTELIGÊNCIA DE DADOS (FGV)</div>
+      </div>
+      <div class="center-node" style="border-color:#1E5288; color:#1E5288;">Língua Inglesa (Economia &amp; TI)</div>
+      <div class="grid">
+        <div class="branch">
+          <div class="b-title" style="border-left: 5px solid #1E5288;">Fontes Típicas FGV</div>
+          <ul><li>The Economist, Financial Times, BIS, IMF</li><li>Textos sobre IA, bancos centrais e regulação</li><li>Leitura orientada ao comando da questão</li></ul>
+        </div>
+        <div class="branch">
+          <div class="b-title" style="border-left: 5px solid #1E5288;">Conectores de Discurso</div>
+          <ul><li>Nevertheless / Nonetheless / Yet = contraste</li><li>Consequently / Hence / Thus = consequência</li><li>Moreover / Furthermore = adição</li><li>Whereas / While = contraste/concessão</li></ul>
+        </div>
+        <div class="branch">
+          <div class="b-title" style="border-left: 5px solid #1E5288;">Falsos Cognatos Clássicos</div>
+          <ul><li>Actual = real/efetivo (não &#x27;atual&#x27;)</li><li>Comprehensive = abrangente/completo</li><li>Eventually = finalmente (não &#x27;eventualmente&#x27;)</li><li>Pretend = fingir; Policy = política pública</li></ul>
+        </div>
+        <div class="branch">
+          <div class="b-title" style="border-left: 5px solid #1E5288;">Referência &amp; Vocabulário</div>
+          <ul><li>Pronomes (it, they, which, whose)</li><li>Dampen = atenuar; Supersede = substituir</li><li>Upfront = inicial; Cornerstone = pilar</li></ul>
+        </div></div>
+      <div class="trap-box"><strong>⚡ PEGADINHA FGV: Alternativas frequentemente traduzem falsos cognatos ao pé da letra ou trocam o referente de pronomes como &#x27;it&#x27; e &#x27;their&#x27;.</strong></div>
+    </section>
+
+    <section class="page" id="map-03">
+      <div class="topbar" style="background:#1E5288;">
+        <div class="tb-left"><span class="num-pill">MAPA 03/12</span> <span class="badge">Módulo I — 6 Questões</span></div>
+        <div class="tb-right">AUDITOR BCB 2026 — PERFIL 3: INTELIGÊNCIA DE DADOS (FGV)</div>
+      </div>
+      <div class="center-node" style="border-color:#1E5288; color:#1E5288;">Raciocínio Lógico Matemático</div>
+      <div class="grid">
+        <div class="branch">
+          <div class="b-title" style="border-left: 5px solid #1E5288;">Lógica Proposicional</div>
+          <ul><li>P → Q ≡ ¬Q → ¬P ≡ ¬P ∨ Q</li><li>Negação de P → Q é P ∧ ¬Q</li><li>Negação de &#x27;Todo&#x27; = &#x27;Algum ... não&#x27;</li><li>Leis de De Morgan: ¬(P∨Q) ≡ ¬P∧¬Q</li></ul>
+        </div>
+        <div class="branch">
+          <div class="b-title" style="border-left: 5px solid #1E5288;">Contagem &amp; Probabilidade</div>
+          <ul><li>Combinação vs. Arranjo (ordem importa?)</li><li>&#x27;Pelo menos 1&#x27; = Total − Nenhum</li><li>P(A∪B) = 1 − P(¬A)P(¬B) (independentes)</li><li>Diagramas de Venn (A∩B = A + B − União)</li></ul>
+        </div>
+        <div class="branch">
+          <div class="b-title" style="border-left: 5px solid #1E5288;">Matemática Financeira &amp; Básica</div>
+          <ul><li>Variações sucessivas: +25% e -20% = 0%</li><li>Juros compostos: M = C(1+i)^n</li><li>Regra de três composta (direta/inversa)</li><li>Média vs. Mediana (sensibilidade a outliers)</li></ul>
+        </div>
+        <div class="branch">
+          <div class="b-title" style="border-left: 5px solid #1E5288;">Dedutiva &amp; Relações</div>
+          <ul><li>Montar tabela de verdades/exclusões</li><li>Cuidado com premissas insuficientes (indeterminado)</li></ul>
+        </div></div>
+      <div class="trap-box"><strong>⚡ PEGADINHA FGV: Enunciados longos para cansar na leitura e questões de lógica dedutiva cuja resposta correta é &#x27;não é possível determinar&#x27;.</strong></div>
+    </section>
+
+    <section class="page" id="map-04">
+      <div class="topbar" style="background:#1E5288;">
+        <div class="tb-left"><span class="num-pill">MAPA 04/12</span> <span class="badge">Módulo I — 6 Questões</span></div>
+        <div class="tb-right">AUDITOR BCB 2026 — PERFIL 3: INTELIGÊNCIA DE DADOS (FGV)</div>
+      </div>
+      <div class="center-node" style="border-color:#1E5288; color:#1E5288;">Legislação e Ética</div>
+      <div class="grid">
+        <div class="branch">
+          <div class="b-title" style="border-left: 5px solid #1E5288;">Lei 8.112/1990 (Servidores)</div>
+          <ul><li>Esferas civil, penal e adm. independentes</li><li>Absolvição penal só afasta PAD se negar fato/autoria</li><li>Suspensão: máx 90d (multa 50%/dia)</li><li>Prescrição: 5a demissão | 2a susp. | 180d adv.</li></ul>
+        </div>
+        <div class="branch">
+          <div class="b-title" style="border-left: 5px solid #1E5288;">Lei 8.429/92 (Pós-14.230/21)</div>
+          <ul><li>Exige DOLO ESPECÍFICO em todas modalidades</li><li>FIM da improbidade culposa!</li><li>Art. 11 (princípios): rol TAXATIVO + lesividade</li><li>Prescrição: 8 anos do fato (intercorrente: 4a)</li></ul>
+        </div>
+        <div class="branch">
+          <div class="b-title" style="border-left: 5px solid #1E5288;">Lei 12.846/13 (Anticorrupção)</div>
+          <ul><li>Responsabilidade OBJETIVA da PJ</li><li>Multa: 0,1% a 20% do faturamento bruto</li><li>Leniência: reduz até 2/3; NUNCA exime dano</li><li>Programa de integridade atenua dosimetria</li></ul>
+        </div>
+        <div class="branch">
+          <div class="b-title" style="border-left: 5px solid #1E5288;">Ética &amp; Conflito de Interesses</div>
+          <ul><li>LIMPE + probidade e sigilo funcional</li><li>Vedado prestar consultoria a ente supervisionado</li></ul>
+        </div></div>
+      <div class="trap-box"><strong>⚡ PEGADINHA FGV: Cobrar improbidade culposa (revogada em 2021!) ou afirmar que absolvição penal por falta de provas arquiva o PAD.</strong></div>
+    </section>
+
+    <section class="page" id="map-05">
+      <div class="topbar" style="background:#0B2D4D;">
+        <div class="tb-left"><span class="num-pill">MAPA 05/12</span> <span class="badge">Módulo II (E1) — 10 Questões</span></div>
+        <div class="tb-right">AUDITOR BCB 2026 — PERFIL 3: INTELIGÊNCIA DE DADOS (FGV)</div>
+      </div>
+      <div class="center-node" style="border-color:#0B2D4D; color:#0B2D4D;">Arquitetura, Modelagem &amp; SQL</div>
+      <div class="grid">
+        <div class="branch">
+          <div class="b-title" style="border-left: 5px solid #0B2D4D;">Arquiteturas de Dados</div>
+          <ul><li>DW (estruturado, schema-on-write)</li><li>Data Lake (bruto, object storage, schema-on-read)</li><li>Lakehouse: ACID + Time Travel + Delta/Iceberg</li><li>Data Mesh: Domínio, Produto, Self-Serve, Gov. Federada</li></ul>
+        </div>
+        <div class="branch">
+          <div class="b-title" style="border-left: 5px solid #0B2D4D;">Modelagem Relacional &amp; DW</div>
+          <ul><li>3FN elimina dependência transitiva</li><li>Estrela (menos JOINs) vs. Floco de Neve (normalizado)</li><li>SCD Tipo 1 (sobrescreve) vs. Tipo 2 (histórico + SK)</li><li>Metadados técnicos/negócio, catálogo e linhagem</li></ul>
+        </div>
+        <div class="branch">
+          <div class="b-title" style="border-left: 5px solid #0B2D4D;">Bancos, ACID &amp; Índices</div>
+          <ul><li>ACID + Isolamento (dirty, non-repeatable, phantom)</li><li>B-Tree (alta card.) vs. Bitmap (baixa card. OLAP)</li><li>NoSQL: Grafos (lavagem/hops), Colunar, Docs, KV</li></ul>
+        </div>
+        <div class="branch">
+          <div class="b-title" style="border-left: 5px solid #0B2D4D;">SQL Avançado</div>
+          <ul><li>WHERE (linhas) vs. HAVING (grupos)</li><li>LEFT JOIN: filtro da direita vai no ON, não WHERE</li><li>Window Functions: SUM OVER, LAG/LEAD, DENSE_RANK</li><li>SARGable: evitar YEAR(dt) sobre coluna indexada</li></ul>
+        </div></div>
+      <div class="trap-box"><strong>⚡ PEGADINHA FGV: Filtro da tabela da direita no WHERE de um LEFT JOIN transforma a consulta em INNER JOIN; DENSE_RANK não pula posições.</strong></div>
+    </section>
+
+    <section class="page" id="map-06">
+      <div class="topbar" style="background:#0B2D4D;">
+        <div class="tb-left"><span class="num-pill">MAPA 06/12</span> <span class="badge">Módulo II (E2) — 6 Questões</span></div>
+        <div class="tb-right">AUDITOR BCB 2026 — PERFIL 3: INTELIGÊNCIA DE DADOS (FGV)</div>
+      </div>
+      <div class="center-node" style="border-color:#0B2D4D; color:#0B2D4D;">Programação (Python/R) &amp; Eng. Software</div>
+      <div class="grid">
+        <div class="branch">
+          <div class="b-title" style="border-left: 5px solid #0B2D4D;">Algoritmos &amp; Estruturas</div>
+          <ul><li>Busca: list O(n) vs. set/dict hash O(1)</li><li>Ordenação: O(n log n) médio (Timsort/Merge)</li><li>OO (encapsulamento/herança) &amp; Funcional</li></ul>
+        </div>
+        <div class="branch">
+          <div class="b-title" style="border-left: 5px solid #0B2D4D;">Python para Dados</div>
+          <ul><li>NumPy: vetorização em C + broadcasting</li><li>pandas: groupby().mean() ignora NaN (skipna=True)</li><li>SciPy / statsmodels (testes e econometria)</li><li>scikit-learn: Pipeline evita data leakage no CV</li></ul>
+        </div>
+        <div class="branch">
+          <div class="b-title" style="border-left: 5px solid #0B2D4D;">Programação em R</div>
+          <ul><li>tidyverse: dplyr (filter/group_by/summarise), tidyr</li><li>data.table (altíssima performance) &amp; ggplot2</li><li>Shiny (apps/dashboards) &amp; tidymodels/mlr3/caret</li><li>forecast (séries) &amp; survival (Kaplan-Meier/Cox)</li></ul>
+        </div>
+        <div class="branch">
+          <div class="b-title" style="border-left: 5px solid #0B2D4D;">Git, Testes &amp; Containers</div>
+          <ul><li>Git: branch → PR → code review → CI → merge</li><li>Testes: unitário, integração, regressão e dados</li><li>Docker (compartilha kernel) + K8s (orquestração)</li></ul>
+        </div></div>
+      <div class="trap-box"><strong>⚡ PEGADINHA FGV: Confundir &#x27;teste de regressão&#x27; de software com &#x27;regressão linear&#x27; estatística, ou esquecer que Pipeline impede data leakage.</strong></div>
+    </section>
+
+    <section class="page" id="map-07">
+      <div class="topbar" style="background:#0B2D4D;">
+        <div class="tb-left"><span class="num-pill">MAPA 07/12</span> <span class="badge">Módulo II (E3) — 8 Questões</span></div>
+        <div class="tb-right">AUDITOR BCB 2026 — PERFIL 3: INTELIGÊNCIA DE DADOS (FGV)</div>
+      </div>
+      <div class="center-node" style="border-color:#0B2D4D; color:#0B2D4D;">Engenharia, Integração &amp; Big Data</div>
+      <div class="grid">
+        <div class="branch">
+          <div class="b-title" style="border-left: 5px solid #0B2D4D;">ETL, ELT &amp; CDC</div>
+          <ul><li>ELT usa elasticidade SQL do Lakehouse em nuvem</li><li>CDC baseado em log (WAL/binlog): mínimo impacto</li><li>Reconciliação: contagens, somas e hashes</li></ul>
+        </div>
+        <div class="branch">
+          <div class="b-title" style="border-left: 5px solid #0B2D4D;">Airflow &amp; Observabilidade</div>
+          <ul><li>DAG acíclica: Airflow orquestra, não processa Big Data</li><li>Idempotência: retry/backfill sem duplicar dados</li><li>Observabilidade: freshness, volume, schema, linhagem</li></ul>
+        </div>
+        <div class="branch">
+          <div class="b-title" style="border-left: 5px solid #0B2D4D;">Streaming &amp; Apache Kafka</div>
+          <ul><li>Ordenação estrita apenas DENTRO da partição</li><li>1 partição → máx 1 consumidor por Consumer Group</li><li>Múltiplos grupos leem o mesmo tópico independentes</li><li>Semântica: at-most, at-least (idempotente), exactly-once</li></ul>
+        </div>
+        <div class="branch">
+          <div class="b-title" style="border-left: 5px solid #0B2D4D;">Apache Spark &amp; Nuvem</div>
+          <ul><li>Narrow (filter/select, lazy) vs. Wide (groupBy/shuffle)</li><li>Data Skew: 1 task trava com OOM → AQE / salting</li><li>coalesce() (sem shuffle) vs. repartition() (shuffle)</li><li>Parquet (colunar + pushdown) + Serverless/FinOps</li></ul>
+        </div></div>
+      <div class="trap-box"><strong>⚡ PEGADINHA FGV: Adicionar mais consumidores que partições no mesmo Consumer Group do Kafka NÃO aumenta paralelismo (ficam ociosos).</strong></div>
+    </section>
+
+    <section class="page" id="map-08">
+      <div class="topbar" style="background:#0B2D4D;">
+        <div class="tb-left"><span class="num-pill">MAPA 08/12</span> <span class="badge">Módulo II (E4) — 10 Questões</span></div>
+        <div class="tb-right">AUDITOR BCB 2026 — PERFIL 3: INTELIGÊNCIA DE DADOS (FGV)</div>
+      </div>
+      <div class="center-node" style="border-color:#0B2D4D; color:#0B2D4D;">Estatística, Econometria &amp; Inferência</div>
+      <div class="grid">
+        <div class="branch">
+          <div class="b-title" style="border-left: 5px solid #0B2D4D;">Probabilidade &amp; Testes</div>
+          <ul><li>Bayes: taxa-base rara gera muitos falsos positivos</li><li>p-valor = P(dados extremos | H0 verdadeira)</li><li>Reduzir α (n fixo) ↑ Erro Tipo II (β) e ↓ Poder</li><li>Não paramétricos: Mann-Whitney, bootstrap</li></ul>
+        </div>
+        <div class="branch">
+          <div class="b-title" style="border-left: 5px solid #0B2D4D;">Regressão, Painel &amp; ARIMA</div>
+          <ul><li>Multicolinearidade: sem viés, mas infla erro-padrão</li><li>Logística: exp(β) = Odds Ratio (não Δp linear)</li><li>Painel: FE tolera Cov(X,αi)≠0 | Teste de Hausman</li><li>ARIMA(p,d,q): ADF (H0 = não estacionária)</li></ul>
+        </div>
+        <div class="branch">
+          <div class="b-title" style="border-left: 5px solid #0B2D4D;">Inferência Causal</div>
+          <ul><li>DiD: exige tendências paralelas (não níveis iguais)</li><li>RDD: salto no corte; teste de McCrary (manipulação)</li><li>PSM: só controla observáveis (viés oculto persiste)</li><li>Controle Sintético: combinação convexa de doadores</li></ul>
+        </div>
+        <div class="branch">
+          <div class="b-title" style="border-left: 5px solid #0B2D4D;">Sobrevivência &amp; EVT</div>
+          <ul><li>Censura à direita: nunca descartar! (Kaplan-Meier)</li><li>Cox: riscos proporcionais (resíduos Schoenfeld)</li><li>EVT: Block Maxima → GEV | POT → Pareto (GPD)</li><li>Limiar u (POT): trade-off viés vs. variância</li></ul>
+        </div></div>
+      <div class="trap-box"><strong>⚡ PEGADINHA FGV: Afirmar que p-valor é a probabilidade de H0 ser verdadeira ou que multicolinearidade gera viés nos estimadores MQO.</strong></div>
+    </section>
+
+    <section class="page" id="map-09">
+      <div class="topbar" style="background:#0B2D4D;">
+        <div class="tb-left"><span class="num-pill">MAPA 09/12</span> <span class="badge">Módulo II (E5) — 6 Questões</span></div>
+        <div class="tb-right">AUDITOR BCB 2026 — PERFIL 3: INTELIGÊNCIA DE DADOS (FGV)</div>
+      </div>
+      <div class="center-node" style="border-color:#0B2D4D; color:#0B2D4D;">BI, Power BI &amp; Visualização</div>
+      <div class="grid">
+        <div class="branch">
+          <div class="b-title" style="border-left: 5px solid #0B2D4D;">EDA &amp; Escalas</div>
+          <ul><li>Ausentes: MCAR, MAR, MNAR</li><li>Assimétrica/outliers → Mediana + IQR</li><li>Min-Max (sensível a outliers) vs. Z-score/RobustScaler</li></ul>
+        </div>
+        <div class="branch">
+          <div class="b-title" style="border-left: 5px solid #0B2D4D;">Indicadores (KPIs)</div>
+          <ul><li>Eficiência: recursos/custo por entrega</li><li>Eficácia: cumprimento de metas</li><li>Efetividade: impacto real e sustentável</li></ul>
+        </div>
+        <div class="branch">
+          <div class="b-title" style="border-left: 5px solid #0B2D4D;">Power BI &amp; DAX</div>
+          <ul><li>Modelo Estrela + relacionamento 1:* unidirecional</li><li>Coluna calculada (RAM/refresh) vs. Medida (filtro)</li><li>CALCULATE(..., ALL(col)) modifica contexto de filtro</li><li>Tabela calendário dedicada para inteligência temporal</li></ul>
+        </div>
+        <div class="branch">
+          <div class="b-title" style="border-left: 5px solid #0B2D4D;">Design &amp; Acessibilidade</div>
+          <ul><li>Barras: NUNCA truncar eixo Y fora do zero</li><li>Paletas colorblind-safe + ícones/rótulos redundantes</li><li>Painéis: Estratégico, Tático e Operacional</li></ul>
+        </div></div>
+      <div class="trap-box"><strong>⚡ PEGADINHA FGV: Criar razões percentuais como Coluna Calculada em vez de Medida DAX, ou truncar eixo Y em gráfico de barras.</strong></div>
+    </section>
+
+    <section class="page" id="map-10">
+      <div class="topbar" style="background:#0B2D4D;">
+        <div class="tb-left"><span class="num-pill">MAPA 10/12</span> <span class="badge">Módulo II (E6) — 8 Questões</span></div>
+        <div class="tb-right">AUDITOR BCB 2026 — PERFIL 3: INTELIGÊNCIA DE DADOS (FGV)</div>
+      </div>
+      <div class="center-node" style="border-color:#0B2D4D; color:#0B2D4D;">Machine Learning, Deep Learning &amp; IA</div>
+      <div class="grid">
+        <div class="branch">
+          <div class="b-title" style="border-left: 5px solid #0B2D4D;">ML Clássico &amp; Avaliação</div>
+          <ul><li>Desbalanceado → PR-AUC, F1, Recall, Precision</li><li>L1 Lasso (zera pesos) vs. L2 Ridge (encolhe)</li><li>Random Forest (↓ variância) vs. XGBoost (↓ viés)</li><li>DBSCAN (densidade/ruído) vs. k-means (esférico)</li></ul>
+        </div>
+        <div class="branch">
+          <div class="b-title" style="border-left: 5px solid #0B2D4D;">Deep Learning &amp; NLP</div>
+          <ul><li>Backpropagation, ReLU, CNN, RNN, PyTorch</li><li>Transformer: self-attention paralelo + pos. encoding</li><li>Embeddings unitários: cosseno ≡ dot product</li></ul>
+        </div>
+        <div class="branch">
+          <div class="b-title" style="border-left: 5px solid #0B2D4D;">LLMs, RAG &amp; Agentes</div>
+          <ul><li>RAG: chunking + busca híbrida (BM25+vet.) + reranking</li><li>Avaliação RAG: Context Recall/Precision vs. Faithfulness</li><li>Agentes: LLM + tools + memória + max steps</li><li>Indirect Prompt Injection → privilégio mínimo + guardrails</li></ul>
+        </div>
+        <div class="branch">
+          <div class="b-title" style="border-left: 5px solid #0B2D4D;">Explicabilidade &amp; MLOps</div>
+          <ul><li>SHAP: Shapley aditivo local/global (não prova causa)</li><li>MLflow: tracking, versionamento, Model Registry</li><li>Data Drift P(X) vs. Concept Drift P(Y|X)</li></ul>
+        </div></div>
+      <div class="trap-box"><strong>⚡ PEGADINHA FGV: Usar acurácia em fraude (0,2%), confundir Data Drift com Concept Drift, ou achar que RAG elimina avaliação de faithfulness.</strong></div>
+    </section>
+
+    <section class="page" id="map-11">
+      <div class="topbar" style="background:#0B2D4D;">
+        <div class="tb-left"><span class="num-pill">MAPA 11/12</span> <span class="badge">Módulo II (E7) — 6 Questões</span></div>
+        <div class="tb-right">AUDITOR BCB 2026 — PERFIL 3: INTELIGÊNCIA DE DADOS (FGV)</div>
+      </div>
+      <div class="center-node" style="border-color:#0B2D4D; color:#0B2D4D;">Governança, LGPD &amp; Segurança</div>
+      <div class="grid">
+        <div class="branch">
+          <div class="b-title" style="border-left: 5px solid #0B2D4D;">Qualidade &amp; DAMA-DMBOK</div>
+          <ul><li>Completude, Unicidade, Consistência, Acurácia, Validade</li><li>Data Owner (decisão executiva/domínio)</li><li>Data Steward (qualidade/glossário operacional)</li><li>Data Custodian (TI: infraestrutura/backup/segurança)</li></ul>
+        </div>
+        <div class="branch">
+          <div class="b-title" style="border-left: 5px solid #0B2D4D;">LGPD (Lei 13.709/2018)</div>
+          <ul><li>Setor público: obrigação legal / políticas públicas</li><li>Anonimização (fora LGPD) vs. Pseudonimização (DENTRO!)</li><li>Controlador (decide) vs. Operador (executa)</li><li>Art. 20 (revisão automatizada) | Art. 48 (ANPD+titular)</li></ul>
+        </div>
+        <div class="branch">
+          <div class="b-title" style="border-left: 5px solid #0B2D4D;">Segurança &amp; Normas</div>
+          <ul><li>Assinatura digital: integridade, autenticidade, não repúdio</li><li>RBAC (papéis) vs. ABAC (atributos dinâmicos)</li><li>Zero Trust: nunca confie, sempre verifique</li><li>ISO 27001 (requisitos SGSI) vs. 27002 (guia controles)</li></ul>
+        </div>
+        <div class="branch">
+          <div class="b-title" style="border-left: 5px solid #0B2D4D;">IA Responsável</div>
+          <ul><li>Validação independente de risco de modelos</li><li>Viés indireto por proxy (remover raça não basta!)</li><li>Avaliação de impacto algorítmico + human-in-the-loop</li></ul>
+        </div></div>
+      <div class="trap-box"><strong>⚡ PEGADINHA FGV: Tratar dado pseudonimizado (com tabela de chave separada) como anonimizado fora da LGPD, ou dizer que assinatura digital dá confidencialidade.</strong></div>
+    </section>
+
+    <section class="page" id="map-12">
+      <div class="topbar" style="background:#0B2D4D;">
+        <div class="tb-left"><span class="num-pill">MAPA 12/12</span> <span class="badge">Módulo II (E8) — 6 Questões</span></div>
+        <div class="tb-right">AUDITOR BCB 2026 — PERFIL 3: INTELIGÊNCIA DE DADOS (FGV)</div>
+      </div>
+      <div class="center-node" style="border-color:#0B2D4D; color:#0B2D4D;">Inteligência de Decisão &amp; Setor Público</div>
+      <div class="grid">
+        <div class="branch">
+          <div class="b-title" style="border-left: 5px solid #0B2D4D;">Níveis Analíticos &amp; PO</div>
+          <ul><li>Descritiva → Diagnóstica → Preditiva → Prescritiva</li><li>Prog. Linear: ótimo em vértice + preço-sombra (dual)</li><li>Restrição com folga tem preço-sombra ZERO</li><li>Monte Carlo: distribuição completa sob incerteza</li></ul>
+        </div>
+        <div class="branch">
+          <div class="b-title" style="border-left: 5px solid #0B2D4D;">Decisão Multicritério</div>
+          <ul><li>MCDA / AHP: pesos explícitos e auditáveis</li><li>Análise de sensibilidade sobre variação de pesos</li><li>Não exige converter todos critérios em reais</li></ul>
+        </div>
+        <div class="branch">
+          <div class="b-title" style="border-left: 5px solid #0B2D4D;">Políticas Públicas &amp; Gov</div>
+          <ul><li>Avaliação ex ante → Monitoramento → Impacto (ex post)</li><li>Transparência ativa (dados abertos legíveis por máquina)</li><li>Accountability: prestar contas + responsabilização</li></ul>
+        </div>
+        <div class="branch">
+          <div class="b-title" style="border-left: 5px solid #0B2D4D;">Riscos, Projetos &amp; SupTech</div>
+          <ul><li>Risco inerente (sem controles) vs. residual (com controles)</li><li>Projetos IA no BCB: gestão HÍBRIDA (marcos + sprints)</li><li>BPM (AS-IS → TO-BE) + BSC/OKR + Cultura de dados</li></ul>
+        </div></div>
+      <div class="trap-box"><strong>⚡ PEGADINHA FGV: Afirmar que restrições inativas (com folga) têm preço-sombra positivo, ou confundir risco inerente com risco residual.</strong></div>
+    </section>
+</body>
+</html>

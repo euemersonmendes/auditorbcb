@@ -1,0 +1,482 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Sistema de Estudos BCB 2026 — Inteligência de Dados</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Newsreader:opsz,wght@6..72,520;6..72,650&family=Source+Sans+3:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+<div class="app-shell">
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand-lockup" onclick="showView('v-hoje')">
+        <div class="brand-icon" aria-hidden="true">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#c4a46a" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M3 21h18"/><path d="M5 21V9l7-5 7 5v12"/><path d="M9 21v-6h6v6"/><path d="M9 11h.01"/><path d="M15 11h.01"/>
+          </svg>
+        </div>
+        <div class="brand-text">
+          <h1>BCB 2026 <span class="brand-tag">Perfil 3 • Dados</span></h1>
+          <small>Auditor Banco Central • Banca FGV • 11/04/2027</small>
+        </div>
+      </div>
+
+      <nav class="top-nav" id="mainTopNav">
+        <div class="nav-item-wrap">
+          <button class="nav-btn active" data-view="v-hoje" onclick="showView('v-hoje', this)">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 9.5L12 3l9 6.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>
+            <span>Hoje</span>
+          </button>
+        </div>
+
+        <div class="nav-item-wrap" id="wrapMat">
+          <button class="nav-btn" data-view="v-materia" onclick="showView('v-materia', this)">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
+            <span>Matérias</span>
+            <span class="nav-pill">12</span>
+          </button>
+          <button class="nav-caret" title="Menu rápido das 12 matérias" onclick="toggleDropdown('megaMat', event)">▾</button>
+          <div class="dropdown-panel" id="megaMat">
+            <div class="mega-cols" id="megaMatBody"></div>
+          </div>
+        </div>
+
+        <div class="nav-item-wrap">
+          <button class="nav-btn" data-view="v-videos" onclick="showView('v-videos', this)">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="5 3 19 12 5 21 5 3"/></svg>
+            <span>Aulas & Podcasts</span>
+            <span class="nav-pill" id="pillVid" title="Videoaulas assistidas + Podcasts ouvidos">0/27</span>
+          </button>
+        </div>
+
+        <div class="nav-item-wrap">
+          <button class="nav-btn" data-view="v-pratica" onclick="showView('v-pratica', this)">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M9 12l2 2 4-4"/></svg>
+            <span>Questões & Simulados</span>
+            <span class="nav-pill" id="pillQ">295</span>
+          </button>
+        </div>
+
+        <div class="nav-item-wrap">
+          <button class="nav-btn" data-view="v-revisao" onclick="showView('v-revisao', this)">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2a7 7 0 0 0-7 7c0 2.4 1.2 4.5 3 5.7V17a2 2 0 0 0 2 2h4a2 2 0 0 0 2-2v-2.3c1.8-1.2 3-3.3 3-5.7a7 7 0 0 0-7-7z"/></svg>
+            <span>Anki & Discursiva</span>
+            <span class="nav-pill" id="pillDue">--</span>
+          </button>
+        </div>
+
+        <div class="nav-item-wrap">
+          <button class="nav-btn" data-view="v-plano" onclick="showView('v-plano', this)">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>
+            <span>Plano & Nota</span>
+          </button>
+        </div>
+      </nav>
+
+      <div class="top-actions">
+        <span class="countdown-pill" id="topCountdown">⏱ --d até a prova</span>
+        <div class="nav-item-wrap">
+          <button class="btn-top-menu" onclick="toggleDropdown('menuTools', event)">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+            <span>Acervo ▾</span>
+          </button>
+          <div class="dropdown-panel right" id="menuTools">
+            <div class="mega-head">Inteligência & Guias Rápidos (FGV 2026)</div>
+            <button class="mega-link" onclick="closeDropdowns();openDocModal('Resumos_Estrategicos/05_Dossie_Inteligencia_Provas_FGV_2024_2026.md', 'Dossiê FGV 2024–2026')"><span>🎯 Dossiê FGV 2024–2026</span><small>MD</small></button>
+            <button class="mega-link" onclick="closeDropdowns();openDocModal('Resumos_Estrategicos/04_Guia_Bolso_SQL_DAX_Python_R.md', 'Guia de Bolso SQL, DAX, Python & R')"><span>⚡ Guia de Bolso Técnico</span><small>MD</small></button>
+            <button class="mega-link" onclick="closeDropdowns();openDocModal('Simulados/Simulado_01_Discursiva_Inedita_BCB_FGV.md', 'Simulado Discursivo Inédito (Pix & RDD/RAG)')"><span>✍️ Simulado Discursivo Inédito</span><small>MD</small></button>
+            <div class="mega-divider"></div>
+            <div class="mega-head">Documentos Oficiais & Visuais</div>
+            <button class="mega-link" onclick="closeDropdowns();openSpecialDoc('edital-auditor_bcn-2026.pdf', 'Edital Oficial BCB 2026')"><span>📄 Edital Oficial nº 01/2026</span><small>PDF</small></button>
+            <button class="mega-link" onclick="closeDropdowns();openSpecialDoc('Mapas_Mentais/Atlas_12_Mapas_Mentais_BCB_2026_FGV.html', 'Atlas de 12 Mapas Mentais')"><span>🗺 Atlas Mapas Mentais</span><small>HTML</small></button>
+            <button class="mega-link" onclick="closeDropdowns();openSpecialDoc('Mapas_Mentais/Atlas_12_Mapas_Mentais_BCB_2026_FGV.pdf', 'Atlas de 12 Mapas Mentais (PDF)')"><span>🗺 Atlas Mapas Mentais</span><small>PDF</small></button>
+            <div class="mega-divider"></div>
+            <div class="mega-head">Atalhos Rápidos</div>
+            <button class="mega-link" onclick="closeDropdowns();showView('v-videos');setMediaTab('podcasts')"><span>🎧 Central de Podcasts</span><small id="podMenuBadge">9 EPs</small></button>
+            <button class="mega-link" onclick="closeDropdowns();showView('v-pratica');setPraticaTab('erros')"><span>⚠️ Caderno de Erros FGV</span><small>Revisão</small></button>
+            <button class="mega-link" onclick="closeDropdowns();showView('v-revisao');setRevTab('disc')"><span>✍️ Oficina Discursiva</span><small>30 linhas</small></button>
+            <div class="mega-divider"></div>
+            <div class="mega-head">Banco Local SQLite</div>
+            <button class="mega-link" onclick="closeDropdowns();exportBackup()"><span>💾 Exportar Backup JSON</span><small>Salvar</small></button>
+            <button class="mega-link" onclick="closeDropdowns();document.getElementById('impJson').click()"><span>📥 Importar Backup JSON</span><small>Restaurar</small></button>
+            <input type="file" id="impJson" accept=".json" style="display:none" onchange="importBackup(event)">
+          </div>
+        </div>
+        <button class="mobile-toggle" onclick="document.getElementById('mainTopNav').classList.toggle('mobile-open')" aria-label="Menu">☰</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="main-area">
+    <!-- KPIs sempre visíveis e enxutos -->
+    <section class="kpi-grid">
+      <div class="kpi-card">
+        <div class="kpi-label">Faltam para a Prova</div>
+        <div class="kpi-value" id="kpiDays">-- dias</div>
+        <div class="kpi-sub">Inscrições: 04/01 a 04/02/2027</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">Edital Concluído</div>
+        <div class="kpi-value" id="kpiCov">0.0%</div>
+        <div class="kpi-sub" id="kpiCovSub">0 / 73 tópicos marcados</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">Taxa de Acerto (Banco)</div>
+        <div class="kpi-value" id="kpiAcc">--%</div>
+        <div class="kpi-sub" id="kpiQ">0 / 285 questões resolvidas</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">Revisões Hoje & Horas</div>
+        <div class="kpi-value" id="kpiAnki">-- cartões</div>
+        <div class="kpi-sub" id="kpiHours">0.0 h registradas</div>
+      </div>
+    </section>
+
+    <!-- 1. HOJE (GUIA DIÁRIO PASSO A PASSO) -->
+    <section id="v-hoje" class="view active">
+      <div class="hero-guide">
+        <div class="hero-top">
+          <div>
+            <h2>Seu Roteiro de Hoje — Siga na Ordem 1 → 2 → 3 → 4</h2>
+            <small id="heroWeekSummary" style="color:#cbd5e1;font-size:.82rem;"></small>
+          </div>
+          <div class="hero-controls">
+            <select id="selWeek" onchange="changeWeekSetting()"></select>
+            <select id="selDay" onchange="renderTodayGuide()">
+              <option value="seg">Segunda-feira</option>
+              <option value="ter">Terça-feira</option>
+              <option value="qua">Quarta-feira</option>
+              <option value="qui">Quinta-feira</option>
+              <option value="sex">Sexta-feira</option>
+              <option value="sab">Sábado (Erros + Discursiva)</option>
+              <option value="dom">Domingo (Revisão + Simulado)</option>
+            </select>
+            <select id="selRoute" onchange="changeRouteSetting()">
+              <option value="15h">Rota Leve (15h/sem)</option>
+              <option value="22h">Rota Padrão (22h/sem)</option>
+              <option value="32h">Rota Intensiva (32h/sem)</option>
+            </select>
+          </div>
+        </div>
+        <div class="steps-grid" id="todaySteps"></div>
+      </div>
+
+      <div class="card">
+        <h2>Atalho por Disciplina — Clique em qualquer matéria para abrir Teoria + Vídeo + Questões + Flashcards</h2>
+        <div class="disc-grid" id="dashDiscs"></div>
+      </div>
+    </section>
+
+    <!-- 2. ESTUDAR POR MATÉRIA (TUDO DE 1 DISCIPLINA JUNTO) -->
+    <section id="v-materia" class="view">
+      <div class="card">
+        <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:10px;">
+          <h2 style="margin:0;">Central da Disciplina — Tudo em um só lugar</h2>
+          <input type="text" id="libSearch" placeholder="Buscar em qualquer guia teórico..." oninput="searchLibrary()" style="width:min(300px, 100%);">
+        </div>
+        <div id="libSearchResults" style="margin-bottom:10px;"></div>
+        <div class="disc-pills" id="discPills"></div>
+
+        <div class="subtabs">
+          <button class="subtab-btn active" onclick="setMatTab('teoria', this)">📖 Guia Teórico & Resumo</button>
+          <button class="subtab-btn" onclick="setMatTab('edital', this)">✅ Tópicos do Edital desta Matéria</button>
+          <button class="subtab-btn" onclick="setMatTab('questoes', this)">✍️ Questões FGV desta Matéria</button>
+          <button class="subtab-btn" onclick="setMatTab('midia', this)">🎬 Videoaula, Podcast & Anki</button>
+        </div>
+
+        <div id="matContent"></div>
+      </div>
+    </section>
+
+    <!-- 3. CENTRAL DE VIDEOAULAS (18 MP4) & PODCASTS (9 MP3) -->
+    <section id="v-videos" class="view">
+      <div class="card">
+        <div class="subtabs">
+          <button class="subtab-btn active" id="tabBtnVideos" onclick="setMediaTab('videos', this)">🎬 Videoaulas Full HD (<span id="vidTabCount">0/18</span>)</button>
+          <button class="subtab-btn" id="tabBtnPodcasts" onclick="setMediaTab('podcasts', this)">🎧 Podcasts em Áudio MP3 (<span id="podTabCount">0/9</span>)</button>
+        </div>
+
+        <div id="mediaVideosPane">
+          <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:12px;">
+            <div>
+              <h2 style="margin:0;">Central das 18 Videoaulas (Full HD • 12 Sínteses + 5 Aprofundamentos + 1 Especial)</h2>
+              <small id="vidProgressSub" style="color:var(--muted);">0 / 18 videoaulas concluídas</small>
+            </div>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;">
+              <button class="btn-outline" onclick="openSpecialDoc('Mapas_Mentais/Atlas_12_Mapas_Mentais_BCB_2026_FGV.pdf', 'Atlas de 12 Mapas Mentais (PDF)')">🗺 Abrir Atlas de Mapas Mentais</button>
+              <button class="btn-outline" onclick="toggleRoteiroVideos()">📄 Ver Roteiro & Mapa das Aulas</button>
+            </div>
+          </div>
+          <div class="video-layout">
+            <div>
+              <div id="mainVideoStage"></div>
+            </div>
+            <div>
+              <h3 style="margin-top:0;">Playlist Organizada por Eixo</h3>
+              <div class="video-playlist" id="vidPlaylist"></div>
+            </div>
+          </div>
+          <div id="vidRoteiroBox" class="md-body" style="display:none;margin-top:16px;padding-top:14px;border-top:2px solid var(--border);"></div>
+        </div>
+
+        <div id="mediaPodcastsPane" style="display:none;">
+          <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:12px;">
+            <div>
+              <h2 style="margin:0;">Central dos 9 Podcasts (Revisão em Áudio • MP3 Offline)</h2>
+              <small id="podProgressSub" style="color:var(--muted);">0 / 9 podcasts ouvidos</small>
+            </div>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;">
+              <button class="btn-outline" onclick="toggleGuiaPodcasts()">📄 Ver Guia dos 9 Podcasts</button>
+            </div>
+          </div>
+          <div class="video-layout">
+            <div>
+              <div id="mainPodcastStage"></div>
+            </div>
+            <div>
+              <h3 style="margin-top:0;">Episódios por Eixo do Edital</h3>
+              <div class="video-playlist" id="podPlaylist"></div>
+            </div>
+          </div>
+          <div id="podGuiaBox" class="md-body" style="display:none;margin-top:16px;padding-top:14px;border-top:2px solid var(--border);"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 4. QUESTÕES, SIMULADOS & CADERNO DE ERROS -->
+    <section id="v-pratica" class="view">
+      <div class="card">
+        <div class="subtabs">
+          <button class="subtab-btn active" onclick="setPraticaTab('sim', this)">⏱ Simulados Cronometrados (45q / 90q)</button>
+          <button class="subtab-btn" id="tabBancoTitle" onclick="setPraticaTab('banco', this)">🔎 Explorar Todas as 295 Questões</button>
+          <button class="subtab-btn" onclick="setPraticaTab('erros', this)">⚠️ Caderno de Erros FGV (<span id="errTabCount">0</span>)</button>
+        </div>
+
+        <div id="prSim">
+          <div class="filters">
+            <select id="simSelect">
+              <option value="Mini-Simulado 45q">Mini-Simulado Diagnóstico (45q — 2h30 | Semana 4)</option>
+              <option value="Simulado Completo 01 (90q)">Simulado Completo 01 (90q — 5h00 | Semana 8)</option>
+            </select>
+            <button class="btn-solid" onclick="startSimulado()">Iniciar Prova Cronometrada</button>
+            <span id="simClock" style="font-size:1.25rem; font-weight:800; color:var(--primary); margin-left:auto;"></span>
+          </div>
+          <div id="simArena"></div>
+          <div id="simHistoryBox" style="margin-top:14px;"></div>
+        </div>
+
+        <div id="prBanco" style="display:none;">
+          <div class="filters">
+            <select id="qSrc" onchange="loadQuestions()" style="flex:1 1 200px;">
+              <option id="optAllSrc" value="ALL">Todas as Fontes (295q)</option>
+              <option value="Cadernos FGV">Cadernos FGV (120q)</option>
+              <option id="optInedSrc" value="Cadernos Inéditos">Cadernos Inéditos (40q)</option>
+              <option value="Mini-Simulado 45q">Mini-Simulado 45q</option>
+              <option value="Simulado Completo 01 (90q)">Simulado Completo 01 (90q)</option>
+            </select>
+            <select id="qDisc" onchange="loadQuestions()" style="flex:1 1 220px;"></select>
+            <input type="text" id="qSearch" placeholder="Buscar palavra-chave..." oninput="loadQuestions()" style="flex:1 1 180px;">
+            <button class="btn-danger" onclick="resetPracticeAttempts()">Limpar Respostas Visíveis</button>
+            <span id="qStatsLine" style="font-weight:700; font-size:.83rem; color:var(--primary);"></span>
+          </div>
+          <div id="qList"></div>
+        </div>
+
+        <div id="prErros" style="display:none;">
+          <div class="filters">
+            <select id="errDisc" style="flex:1 1 200px;"></select>
+            <input type="text" id="errTopic" placeholder="Tópico (ex.: Window Functions)" style="flex:1 1 170px;">
+            <select id="errType">
+              <option>Pegadinha FGV</option>
+              <option>Conceito</option>
+              <option>Desatenção / Tempo</option>
+            </select>
+            <input type="text" id="errMistake" placeholder="O que errei / pegadinha..." style="flex:1 1 190px;">
+            <input type="text" id="errRule" placeholder="Regra de ouro para não errar..." style="flex:1 1 190px;">
+            <button class="btn-solid" onclick="addError()">Salvar Erro</button>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>Data</th><th>Disciplina</th><th>Tópico</th><th>Tipo</th><th>O que errei</th><th>Regra de Ouro</th><th>Rev.</th><th>Ação</th></tr></thead>
+              <tbody id="errBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 4. ANKI & DISCURSIVA -->
+    <section id="v-revisao" class="view">
+      <div class="card">
+        <div class="subtabs">
+          <button class="subtab-btn active" id="tabFcTitle" onclick="setRevTab('anki', this)">🧠 Flashcards SM-2 (159 Cartões)</button>
+          <button class="subtab-btn" onclick="setRevTab('disc', this)">✍️ Oficina da Discursiva (30 Linhas — 40 pts)</button>
+        </div>
+
+        <div id="revAnki">
+          <div class="filters">
+            <select id="fcTag" onchange="loadFlashcards()"></select>
+            <label style="font-size:.84rem; display:flex; align-items:center; gap:5px;">
+              <input type="checkbox" id="fcOnlyDue" checked onchange="loadFlashcards()"> Apenas devidos hoje
+            </label>
+            <span id="fcCounter" style="font-size:.84rem; font-weight:700; color:var(--primary); margin-left:auto;"></span>
+          </div>
+          <div id="fcStage"></div>
+        </div>
+
+        <div id="revDisc" style="display:none;">
+          <div class="grid-2">
+            <div>
+              <div class="filters">
+                <select id="esSelect" onchange="selectEssayPrompt()" style="width:100%;max-width:100%;"></select>
+                <button class="btn-outline" onclick="startEssayTimer(60)">Timer 60m</button>
+                <button class="btn-outline" onclick="openVideoByCode('A11')">▶ Aula 11 (Discursiva)</button>
+                <button class="btn-outline" onclick="openVideoByCode('ESP01')">▶ Especial FGV 24–26</button>
+                <button class="btn-outline" onclick="openPodcastByCode('EP08')">🎧 EP 08 (Disc.)</button>
+                <button class="btn-outline" onclick="openPodcastByCode('EP09')">🎧 EP 09 (FGV 24–26)</button>
+                <button class="btn-outline" onclick="openDocModal('Resumos_Estrategicos/05_Dossie_Inteligencia_Provas_FGV_2024_2026.md', 'Dossiê FGV: Correção & Seleção Vocabular')">🎯 Critérios FGV</button>
+                <span id="esClock" style="font-weight:800; color:var(--primary);">60:00</span>
+              </div>
+              <div id="esPrompt" class="alert-box alert-info" style="margin-bottom:10px;"></div>
+              <textarea id="esText" class="essay" placeholder="Escreva em 3–4 parágrafos objetivos (1 por quesito, sem introdução genérica e sem assinatura)..."></textarea>
+              <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-top:8px;">
+                <span id="esLineInfo" style="font-size:.82rem; font-weight:700;"></span>
+                <div style="display:flex; gap:8px;">
+                  <button class="btn-outline" onclick="toggleEssayModel()">Ver/Ocultar Modelo 30 Linhas</button>
+                  <button class="btn-solid" onclick="saveEssay()">Salvar Redação</button>
+                </div>
+              </div>
+              <div id="esModelBox" class="explain" style="display:none; margin-top:10px; white-space:pre-wrap; font-family:monospace;"></div>
+            </div>
+            <div>
+              <h3>Autocorreção FGV (60% Macro / 40% Micro • Corte >= 10,0)</h3>
+              <div style="display:grid; gap:10px;">
+                <label>Macro: Atendimento integral aos quesitos (0–12): <input type="number" id="r1" min="0" max="12" step="0.5" value="9" oninput="calcRubric()"></label>
+                <label>Profundidade, leis e precisão terminológica (0–5): <input type="number" id="r2" min="0" max="5" step="0.5" value="4" oninput="calcRubric()"></label>
+                <label>Macro: Progressão e densidade em 30 linhas (0–3): <input type="number" id="r3" min="0" max="3" step="0.5" value="2.5" oninput="calcRubric()"></label>
+                <div style="display:grid;grid-template-columns:repeat(auto-fit, minmax(min(180px, 100%), 1fr));gap:8px;padding:8px 10px;background:var(--surface-2);border:1px solid var(--border);border-radius:8px;font-size:.81rem;">
+                  <label>Erros Seleção Vocabular (−0,5/cada): <input type="number" id="rVocErr" min="0" max="20" value="0" oninput="syncPenalties()" style="width:65px;"></label>
+                  <label>Erros Norma Culta (−0,25/cada): <input type="number" id="rNormErr" min="0" max="20" value="0" oninput="syncPenalties()" style="width:65px;"></label>
+                </div>
+                <label>Total Penalidades Microestruturais (pts): <input type="number" id="rPen" min="0" max="10" step="0.25" value="0" oninput="calcRubric()"></label>
+              </div>
+              <div id="rBox" class="alert-box alert-ok" style="margin-top:10px;"></div>
+              <p style="font-size:.75rem;color:var(--muted);margin:6px 0 8px;">Comunicado FGV (2024–2025): Seleção Vocabular (−0,5 pt/erro) pesa mais que Norma Culta (−0,2 a −0,3 pt) e repetições descontam toda vez.</p>
+              <h3>Redações Salvas</h3>
+              <div id="esHistory" style="max-height:220px; overflow-y:auto; font-size:.82rem;"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 5. PLANO 15 SEMANAS, TIMER & NOTA FINAL -->
+    <section id="v-plano" class="view">
+      <div class="grid-2">
+        <div class="card">
+          <h2>Timer Pomodoro & Diário de Horas</h2>
+          <div class="timer-display" id="pomDisp">50:00</div>
+          <div style="display:flex; flex-wrap:wrap; gap:6px; margin-bottom:10px;">
+            <button class="btn-outline" onclick="setPom(25)">25 min</button>
+            <button class="btn-outline" onclick="setPom(50)">50 min</button>
+            <button class="btn-outline" onclick="setPom(90)">90 min</button>
+            <button class="btn-solid" id="pomBtn" onclick="togglePom()">Iniciar</button>
+          </div>
+          <div class="filters">
+            <select id="logDisc"></select>
+            <select id="logAct">
+              <option>Teoria + Guia</option>
+              <option>Questões FGV</option>
+              <option>Revisão / Anki</option>
+              <option>Discursiva</option>
+              <option>Simulado</option>
+            </select>
+            <input type="number" id="logMin" value="50" min="5" max="480" style="width:80px;"> min
+            <button class="btn-solid" onclick="addStudyLog()">Registrar</button>
+          </div>
+          <div id="logHistory" style="max-height:190px; overflow-y:auto; font-size:.81rem;"></div>
+        </div>
+
+        <div class="card">
+          <h2>Calculadora de Nota Final, Títulos & Praças (140 pts)</h2>
+          <div style="display:grid; gap:8px;">
+            <label>Gerais (0–30 | mín. 15): <input type="number" id="nGer" min="0" max="30" value="22" oninput="calcScore()"></label>
+            <label>Específicos (0–60 | mín. 30): <input type="number" id="nEsp" min="0" max="60" value="46" oninput="calcScore()"></label>
+            <label>Discursiva Q1 (0–20 | mín. 10): <input type="number" id="nD1" min="0" max="20" step="0.5" value="16" oninput="calcScore()"></label>
+            <label>Discursiva Q2 (0–20 | mín. 10): <input type="number" id="nD2" min="0" max="20" step="0.5" value="16" oninput="calcScore()"></label>
+            <label>Titulação Acadêmica (não cumulativa):
+              <select id="nAcad" onchange="calcScore()">
+                <option value="0">Sem pós-graduação (0 pt)</option>
+                <option value="1">Lato Sensu >= 360h (1 pt)</option>
+                <option value="3">Mestrado (3 pts)</option>
+                <option value="5">Doutorado (5 pts)</option>
+              </select>
+            </label>
+            <label>Experiência na área pós-graduação (anos completos, máx. 5): <input type="number" id="nExp" min="0" max="15" value="3" oninput="calcScore()"></label>
+          </div>
+          <div id="nBox" class="alert-box alert-ok" style="margin-top:10px;"></div>
+          <p style="font-size:.77rem;color:var(--muted);margin-top:8px;">
+            <strong>Vagas Perfil 3:</strong> Brasília (26v | 75 discursivas/mod.) • São Paulo (7v | 20 discursivas/mod.) • Rio de Janeiro (5v | 75 discursivas/mod.). A praça na inscrição é vinculante.
+          </p>
+        </div>
+      </div>
+
+      <div class="card">
+        <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:8px;">
+          <h2 style="margin:0;">Roteiro das 15 Semanas (28/12/2026 a 11/04/2027) & Todos os 73 Tópicos</h2>
+          <button class="btn-outline" onclick="openVideoByCode('A12')">▶ Aula 12 (Revisão Final & Dia D)</button>
+        </div>
+        <div class="subtabs">
+          <button class="subtab-btn active" onclick="setPlanoTab('weeks', this)">📅 15 Semanas</button>
+          <button class="subtab-btn" onclick="setPlanoTab('edital73', this)">📋 Visão Completa dos 73 Tópicos</button>
+        </div>
+        <div id="plWeeks">
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>Sem.</th><th>Período</th><th>Fase</th><th>Foco Específicos</th><th>Foco Gerais</th><th>Marco Prático</th><th>Meta Q</th><th>Feita</th></tr></thead>
+              <tbody id="wkBody"></tbody>
+            </table>
+          </div>
+        </div>
+        <div id="plEdital" style="display:none;">
+          <div class="filters">
+            <select id="edMod" onchange="renderFullEdital()"><option value="ALL">Todos</option><option value="Gerais">Gerais</option><option value="Específicos">Específicos</option></select>
+            <select id="edStat" onchange="renderFullEdital()"><option value="ALL">Todos Status</option><option>Não Iniciado</option><option>Em Andamento</option><option>Concluído</option></select>
+            <input type="text" id="edSearch" placeholder="Filtrar..." oninput="renderFullEdital()">
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>Cód</th><th>Disciplina</th><th>Tópico</th><th>Status</th><th>Teoria</th><th>D+7</th><th>D+30</th><th>Q</th><th>Ac</th><th>%</th></tr></thead>
+              <tbody id="edBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- MODAL SIMPLE FOR PDF / ATLAS / MARKDOWN -->
+    <div id="mediaModal" class="media-modal">
+      <div class="media-modal-panel">
+        <div class="media-modal-bar">
+          <strong id="mediaModalTitle">Visualizador</strong>
+          <button class="btn-top-menu" onclick="document.getElementById('mediaModal').style.display='none'">Fechar</button>
+        </div>
+        <iframe id="mediaModalFrame" class="media-modal-frame"></iframe>
+        <div id="mediaModalMd" class="md-body media-modal-md"></div>
+      </div>
+    </div>
+  </main>
+  <footer class="site-foot">
+    <span>Auditor • Banco Central do Brasil</span>
+    <span>Perfil 3 • Inteligência de Dados • Banca FGV</span>
+    <span>Prova em 11 de abril de 2027</span>
+  </footer>
+</div>
+
+<script src="/static/app.js"></script>
+</body>
+</html>
