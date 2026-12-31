@@ -31,8 +31,16 @@ const DAY_PLAN = {
 
 async function api(url, opts = {}) {
   const res = await fetch(url, { headers: { "Content-Type": "application/json" }, ...opts });
+  if (res.status === 401) {
+    window.location.href = "/login";
+    throw new Error("Authentication required");
+  }
   if (!res.ok) throw new Error(await res.text());
   return res.json();
+}
+
+function mediaUrl(relPath) {
+  return (BOOT && BOOT.media_urls && BOOT.media_urls[relPath]) || `/media/${relPath}`;
 }
 
 function showView(id, btn) {
@@ -62,6 +70,8 @@ function closeDropdowns() {
 }
 
 function renderMegaMat() {
+  const logoutBtn = document.getElementById("logoutBtn");
+  if (logoutBtn && BOOT) logoutBtn.style.display = BOOT.auth_enabled ? "flex" : "none";
   const box = document.getElementById("megaMatBody");
   if (!box || !BOOT) return;
   const gerais = BOOT.disciplines.filter(d => d.module === "Gerais");
@@ -381,7 +391,7 @@ async function renderMateriaView() {
       const title = cat ? cat.title : vPath.split("/").pop();
       return `<div style="margin-bottom:14px;">
         <h3>🎬 ${title}</h3>
-        <video id="${vidId}" controls style="width:100%;max-height:460px;border-radius:10px;background:#000;" src="/media/${vPath}"></video>
+        <video id="${vidId}" controls style="width:100%;max-height:460px;border-radius:10px;background:#000;" src="${mediaUrl(vPath)}"></video>
         <div class="filters" style="margin-top:8px;">
           <button class="btn-outline" onclick="setVidSpeed('${vidId}', 1.0)">1.0x</button>
           <button class="btn-outline" onclick="setVidSpeed('${vidId}', 1.25)">1.25x</button>
@@ -400,7 +410,7 @@ async function renderMateriaView() {
       const pTitle = pcat ? `${pcat.title} (${pcat.duration})` : pPath.split("/").pop();
       return `<div class="podcast-card-inline">
         <h3 style="margin-top:0;">🎧 ${pTitle}</h3>
-        <audio id="${podId}" controls preload="metadata" class="podcast-audio" src="/media/${pPath}"></audio>
+        <audio id="${podId}" controls preload="metadata" class="podcast-audio" src="${mediaUrl(pPath)}"></audio>
         <div class="filters" style="margin-top:8px;margin-bottom:0;">
           <button class="btn-outline" onclick="skipAudio('${podId}', -15)">-15s</button>
           <button class="btn-outline" onclick="skipAudio('${podId}', 15)">+15s</button>
@@ -850,7 +860,7 @@ function openSpecialDoc(relPath, title) {
   const fr = document.getElementById("mediaModalFrame");
   const md = document.getElementById("mediaModalMd");
   if (md) md.style.display = "none";
-  if (fr) { fr.style.display = "block"; fr.src = `/media/${relPath}`; }
+  if (fr) { fr.style.display = "block"; fr.src = mediaUrl(relPath); }
   document.getElementById("mediaModal").style.display = "block";
 }
 
@@ -925,7 +935,7 @@ function renderVideosView() {
   document.getElementById("mainVideoStage").innerHTML = `
     <div style="font-size:.76rem;color:var(--primary-2);font-weight:700;margin-bottom:4px;">${cur.axis} • ${cur.disc}</div>
     <h3 style="margin:0 0 8px;">${cur.title}</h3>
-    <video id="hubVideoPlayer" controls style="width:100%;max-height:460px;border-radius:10px;background:#000;" src="/media/${cur.path}"></video>
+    <video id="hubVideoPlayer" controls style="width:100%;max-height:460px;border-radius:10px;background:#000;" src="${mediaUrl(cur.path)}"></video>
     <div class="filters" style="margin-top:10px;">
       <button class="btn-outline" onclick="setVidSpeed('hubVideoPlayer', 1.0)">1.0x</button>
       <button class="btn-outline" onclick="setVidSpeed('hubVideoPlayer', 1.25)">1.25x</button>
@@ -991,7 +1001,7 @@ function renderPodcastsView() {
         <span>${cur.axis}</span>
       </div>
       <h3>🎧 ${cur.title}</h3>
-      <audio id="hubPodcastPlayer" controls preload="metadata" class="podcast-audio" src="/media/${cur.path}"></audio>
+      <audio id="hubPodcastPlayer" controls preload="metadata" class="podcast-audio" src="${mediaUrl(cur.path)}"></audio>
     </div>
     <div class="filters" style="margin-top:10px;">
       <button class="btn-outline" onclick="skipAudio('hubPodcastPlayer', -15)">-15s</button>

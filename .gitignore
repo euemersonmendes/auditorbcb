@@ -1,3 +1,8 @@
+# Vercel & local env
+.vercel
+.env
+.env*.local
+
 # macOS
 .DS_Store
 
@@ -13,3 +18,4 @@ web_app/bcb_estudos.db
 web_app/bcb_estudos.db-journal
 web_app/bcb_estudos.db-wal
 web_app/bcb_estudos.db-shm
+.env*

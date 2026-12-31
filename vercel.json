@@ -1,0 +1,10 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "framework": "flask",
+  "functions": {
+    "app.py": {
+      "maxDuration": 60,
+      "excludeFiles": "{Videoaulas/**/*.mp4,Podcasts/**/*.mp3,Mapas_Mentais/*.pdf,edital-auditor_bcn-2026.pdf,BCB_2026_Auditor_Inteligencia_Dados_Plano_Estudos.xlsx}"
+    }
+  }
+}

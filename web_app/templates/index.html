@@ -100,9 +100,10 @@
             <button class="mega-link" onclick="closeDropdowns();showView('v-pratica');setPraticaTab('erros')"><span>⚠️ Caderno de Erros FGV</span><small>Revisão</small></button>
             <button class="mega-link" onclick="closeDropdowns();showView('v-revisao');setRevTab('disc')"><span>✍️ Oficina Discursiva</span><small>30 linhas</small></button>
             <div class="mega-divider"></div>
-            <div class="mega-head">Banco Local SQLite</div>
+            <div class="mega-head">Banco de Dados & Sessão</div>
             <button class="mega-link" onclick="closeDropdowns();exportBackup()"><span>💾 Exportar Backup JSON</span><small>Salvar</small></button>
             <button class="mega-link" onclick="closeDropdowns();document.getElementById('impJson').click()"><span>📥 Importar Backup JSON</span><small>Restaurar</small></button>
+            <button id="logoutBtn" class="mega-link" style="display:none" onclick="window.location.href='/logout'"><span>🔒 Encerrar Sessão</span><small>Sair</small></button>
             <input type="file" id="impJson" accept=".json" style="display:none" onchange="importBackup(event)">
           </div>
         </div>

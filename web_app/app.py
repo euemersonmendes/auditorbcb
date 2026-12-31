@@ -1,39 +1,115 @@
-"""Local web application backend for the BCB 2026 Data Intelligence Study System."""
+"""Web application backend for the BCB 2026 Data Intelligence Study System."""
 from __future__ import annotations
 
+import hashlib
+import hmac
 import json
 import os
-import sqlite3
+import threading
 from datetime import date, datetime, timedelta
 from pathlib import Path
 from typing import Any
 
-from flask import Flask, abort, jsonify, render_template, request, send_from_directory
+from flask import Flask, abort, jsonify, redirect, render_template, request, send_from_directory, session
 
-from parsers import (
-    BASE_DIR,
-    DISCIPLINES_META,
-    EDITAL_TOPICS,
-    PODCASTS_CATALOG,
-    VIDEOAULAS_CATALOG,
-    WEEKS_PLAN,
-    list_library_docs,
-    load_all_flashcards,
-    load_all_questions,
-    load_essay_prompts,
-    parse_error_notebook_seed,
-    render_doc_html,
-    sync_errors_to_markdown,
-)
+try:
+    from web_app.db import get_db, is_postgres, schema_sql
+    from web_app.parsers import (
+        BASE_DIR,
+        DISCIPLINES_META,
+        EDITAL_TOPICS,
+        PODCASTS_CATALOG,
+        VIDEOAULAS_CATALOG,
+        WEEKS_PLAN,
+        list_library_docs,
+        load_all_flashcards,
+        load_all_questions,
+        load_essay_prompts,
+        parse_error_notebook_seed,
+        render_doc_html,
+        sync_errors_to_markdown,
+    )
+except ImportError:
+    from db import get_db, is_postgres, schema_sql
+    from parsers import (
+        BASE_DIR,
+        DISCIPLINES_META,
+        EDITAL_TOPICS,
+        PODCASTS_CATALOG,
+        VIDEOAULAS_CATALOG,
+        WEEKS_PLAN,
+        list_library_docs,
+        load_all_flashcards,
+        load_all_questions,
+        load_essay_prompts,
+        parse_error_notebook_seed,
+        render_doc_html,
+        sync_errors_to_markdown,
+    )
 
 APP_DIR = Path(__file__).resolve().parent
-DB_PATH = APP_DIR / "bcb_estudos.db"
+MEDIA_MANIFEST_PATH = APP_DIR / "media_manifest.json"
+IS_VERCEL = bool(os.environ.get("VERCEL") or os.environ.get("VERCEL_ENV"))
+
+if MEDIA_MANIFEST_PATH.exists():
+    MEDIA_MANIFEST: dict[str, str] = json.loads(MEDIA_MANIFEST_PATH.read_text(encoding="utf-8"))
+else:
+    MEDIA_MANIFEST = {}
 
 app = Flask(__name__, template_folder=str(APP_DIR / "templates"), static_folder=str(APP_DIR / "static"))
 app.config["JSON_AS_ASCII"] = False
+app.config["SESSION_COOKIE_HTTPONLY"] = True
+app.config["SESSION_COOKIE_SAMESITE"] = "Lax"
+app.config["SESSION_COOKIE_SECURE"] = IS_VERCEL
+app.config["PERMANENT_SESSION_LIFETIME"] = timedelta(days=30)
 
-# In-memory cache of static parsed assets (fast reload on demand via /api/reload)
+# In-memory cache of static parsed assets and lazy DB initialization state
 _CACHE: dict[str, Any] = {}
+_DB_INIT_LOCK = threading.Lock()
+_DB_INITIALIZED = False
+
+
+def _get_app_password() -> str:
+    return os.environ.get("APP_PASSWORD", "")
+
+
+def _password_tag(password: str) -> str:
+    return hashlib.sha256(password.encode("utf-8")).hexdigest()[:16]
+
+
+def _configure_secret_key() -> None:
+    secret = os.environ.get("AUTH_SECRET") or os.environ.get("FLASK_SECRET_KEY") or ""
+    if secret:
+        app.secret_key = secret
+        return
+    pw = _get_app_password()
+    if pw:
+        app.secret_key = hashlib.sha256(f"bcb-2026-auth:{pw}".encode("utf-8")).hexdigest()
+        return
+    app.secret_key = "bcb-2026-local-dev-session-key"
+
+
+_configure_secret_key()
+
+
+def _is_authenticated() -> bool:
+    pw = _get_app_password()
+    if not pw:
+        return True
+    if not session.get("auth_ok"):
+        return False
+    return hmac.compare_digest(str(session.get("pw_tag", "")), _password_tag(pw))
+
+
+def ensure_db() -> None:
+    global _DB_INITIALIZED
+    if _DB_INITIALIZED:
+        return
+    with _DB_INIT_LOCK:
+        if _DB_INITIALIZED:
+            return
+        init_db()
+        _DB_INITIALIZED = True
 
 
 def get_questions() -> list[dict[str, Any]]:
@@ -48,157 +124,127 @@ def get_flashcards() -> list[dict[str, Any]]:
     return _CACHE["flashcards"]
 
 
-def get_db() -> sqlite3.Connection:
-    conn = sqlite3.connect(DB_PATH)
-    conn.row_factory = sqlite3.Row
-    return conn
-
-
 def init_db() -> None:
     with get_db() as conn:
-        conn.executescript(
-            """
-            CREATE TABLE IF NOT EXISTS topics (
-                code TEXT PRIMARY KEY,
-                status TEXT NOT NULL DEFAULT 'Não Iniciado',
-                theory_done INTEGER NOT NULL DEFAULT 0,
-                rev_7d INTEGER NOT NULL DEFAULT 0,
-                rev_30d INTEGER NOT NULL DEFAULT 0,
-                questions_done INTEGER NOT NULL DEFAULT 0,
-                questions_correct INTEGER NOT NULL DEFAULT 0,
-                updated_at TEXT
-            );
-            CREATE TABLE IF NOT EXISTS weeks (
-                week_code TEXT PRIMARY KEY,
-                done INTEGER NOT NULL DEFAULT 0
-            );
-            CREATE TABLE IF NOT EXISTS study_logs (
-                id INTEGER PRIMARY KEY AUTOINCREMENT,
-                created_at TEXT NOT NULL,
-                discipline TEXT NOT NULL,
-                activity_type TEXT NOT NULL,
-                minutes INTEGER NOT NULL,
-                notes TEXT DEFAULT ''
-            );
-            CREATE TABLE IF NOT EXISTS error_notebook (
-                id INTEGER PRIMARY KEY AUTOINCREMENT,
-                created_at TEXT NOT NULL,
-                discipline TEXT NOT NULL,
-                topic TEXT NOT NULL,
-                error_type TEXT NOT NULL,
-                mistake TEXT NOT NULL,
-                golden_rule TEXT NOT NULL,
-                reviewed INTEGER NOT NULL DEFAULT 0
-            );
-            CREATE TABLE IF NOT EXISTS flashcard_state (
-                card_id TEXT PRIMARY KEY,
-                reps INTEGER NOT NULL DEFAULT 0,
-                interval_days INTEGER NOT NULL DEFAULT 0,
-                ease REAL NOT NULL DEFAULT 2.5,
-                due_date TEXT NOT NULL,
-                lapses INTEGER NOT NULL DEFAULT 0,
-                last_reviewed TEXT
-            );
-            CREATE TABLE IF NOT EXISTS question_attempts (
-                question_id TEXT PRIMARY KEY,
-                selected TEXT NOT NULL,
-                is_correct INTEGER NOT NULL,
-                answered_at TEXT NOT NULL
-            );
-            CREATE TABLE IF NOT EXISTS simulado_runs (
-                id INTEGER PRIMARY KEY AUTOINCREMENT,
-                created_at TEXT NOT NULL,
-                sim_name TEXT NOT NULL,
-                total_q INTEGER NOT NULL,
-                gerais_hits INTEGER NOT NULL,
-                gerais_total INTEGER NOT NULL,
-                espec_hits INTEGER NOT NULL,
-                espec_total INTEGER NOT NULL,
-                elapsed_min INTEGER NOT NULL,
-                passed INTEGER NOT NULL,
-                breakdown_json TEXT NOT NULL
-            );
-            CREATE TABLE IF NOT EXISTS essays (
-                id INTEGER PRIMARY KEY AUTOINCREMENT,
-                created_at TEXT NOT NULL,
-                prompt_id TEXT NOT NULL,
-                title TEXT NOT NULL,
-                content TEXT NOT NULL,
-                lines_est INTEGER NOT NULL,
-                score REAL NOT NULL,
-                rubric_json TEXT NOT NULL
-            );
-            CREATE TABLE IF NOT EXISTS settings (
-                key TEXT PRIMARY KEY,
-                value TEXT NOT NULL
-            );
-            CREATE TABLE IF NOT EXISTS watched_videos (
-                code TEXT PRIMARY KEY,
-                watched INTEGER NOT NULL DEFAULT 0,
-                watched_at TEXT
-            );
-            CREATE TABLE IF NOT EXISTS listened_podcasts (
-                code TEXT PRIMARY KEY,
-                listened INTEGER NOT NULL DEFAULT 0,
-                listened_at TEXT
-            );
-            """
+        conn.executescript(schema_sql(conn.postgres))
+        conn.executemany(
+            "INSERT INTO settings (key, value) VALUES (?, ?) ON CONFLICT(key) DO NOTHING",
+            [("route", "22h"), ("current_week", "S01"), ("daily_done_json", "{}")],
         )
-        conn.execute("INSERT OR IGNORE INTO settings (key, value) VALUES ('route', '22h')")
-        conn.execute("INSERT OR IGNORE INTO settings (key, value) VALUES ('current_week', 'S01')")
-        conn.execute("INSERT OR IGNORE INTO settings (key, value) VALUES ('daily_done_json', '{}')")
-        for v in VIDEOAULAS_CATALOG:
-            conn.execute("INSERT OR IGNORE INTO watched_videos (code) VALUES (?)", (v["code"],))
-        for p in PODCASTS_CATALOG:
-            conn.execute("INSERT OR IGNORE INTO listened_podcasts (code) VALUES (?)", (p["code"],))
-        for item in EDITAL_TOPICS:
-            conn.execute("INSERT OR IGNORE INTO topics (code) VALUES (?)", (item["c"],))
-        for wk in WEEKS_PLAN:
-            conn.execute("INSERT OR IGNORE INTO weeks (week_code) VALUES (?)", (wk["w"],))
-        cnt = conn.execute("SELECT COUNT(*) FROM error_notebook").fetchone()[0]
+        conn.executemany(
+            "INSERT INTO watched_videos (code) VALUES (?) ON CONFLICT(code) DO NOTHING",
+            [(v["code"],) for v in VIDEOAULAS_CATALOG],
+        )
+        conn.executemany(
+            "INSERT INTO listened_podcasts (code) VALUES (?) ON CONFLICT(code) DO NOTHING",
+            [(p["code"],) for p in PODCASTS_CATALOG],
+        )
+        conn.executemany(
+            "INSERT INTO topics (code) VALUES (?) ON CONFLICT(code) DO NOTHING",
+            [(item["c"],) for item in EDITAL_TOPICS],
+        )
+        conn.executemany(
+            "INSERT INTO weeks (week_code) VALUES (?) ON CONFLICT(week_code) DO NOTHING",
+            [(wk["w"],) for wk in WEEKS_PLAN],
+        )
+        cnt_row = conn.execute("SELECT COUNT(*) AS cnt FROM error_notebook").fetchone()
+        cnt = cnt_row["cnt"] if isinstance(cnt_row, dict) else cnt_row[0]
         if cnt == 0:
-            for row in parse_error_notebook_seed():
-                conn.execute(
-                    """
-                    INSERT INTO error_notebook (created_at, discipline, topic, error_type, mistake, golden_rule, reviewed)
-                    VALUES (?, ?, ?, ?, ?, ?, ?)
-                    """,
-                    (
-                        row["created_at"],
-                        row["discipline"],
-                        row["topic"],
-                        row["error_type"],
-                        row["mistake"],
-                        row["golden_rule"],
-                        row["reviewed"],
-                    ),
+            seed_rows = [
+                (
+                    row["created_at"],
+                    row["discipline"],
+                    row["topic"],
+                    row["error_type"],
+                    row["mistake"],
+                    row["golden_rule"],
+                    row["reviewed"],
                 )
+                for row in parse_error_notebook_seed()
+            ]
+            conn.executemany(
+                """
+                INSERT INTO error_notebook (created_at, discipline, topic, error_type, mistake, golden_rule, reviewed)
+                VALUES (?, ?, ?, ?, ?, ?, ?)
+                """,
+                seed_rows,
+            )
         conn.commit()
 
 
-def _sync_error_md(conn: sqlite3.Connection) -> None:
-    rows = [dict(r) for r in conn.execute("SELECT * FROM error_notebook ORDER BY id DESC").fetchall()]
-    sync_errors_to_markdown(rows)
+def _sync_error_md(conn: Any) -> None:
+    if IS_VERCEL:
+        return
+    try:
+        rows = [dict(r) for r in conn.execute("SELECT * FROM error_notebook ORDER BY id DESC").fetchall()]
+        sync_errors_to_markdown(rows)
+    except OSError:
+        pass
+
+
+def _media_exists(rel_path: str) -> bool:
+    return (BASE_DIR / rel_path).exists() or rel_path in MEDIA_MANIFEST
 
 
 def _media_index() -> list[dict[str, str]]:
     items: list[dict[str, str]] = []
-    edital = BASE_DIR / "edital-auditor_bcn-2026.pdf"
-    if edital.exists():
+    if _media_exists("edital-auditor_bcn-2026.pdf"):
         items.append({"type": "pdf", "title": "Edital Oficial nº 01/2026 (BCB)", "path": "edital-auditor_bcn-2026.pdf"})
-    for mp4 in sorted((BASE_DIR / "Videoaulas").rglob("*.mp4")):
-        rel = str(mp4.relative_to(BASE_DIR))
-        items.append({"type": "video", "title": mp4.stem.replace("_", " "), "path": rel})
-    for mp3 in sorted((BASE_DIR / "Podcasts").rglob("*.mp3")):
-        rel = str(mp3.relative_to(BASE_DIR))
-        items.append({"type": "audio", "title": mp3.stem.replace("_", " "), "path": rel})
-    mm_html = BASE_DIR / "Mapas_Mentais" / "Atlas_12_Mapas_Mentais_BCB_2026_FGV.html"
-    mm_pdf = BASE_DIR / "Mapas_Mentais" / "Atlas_12_Mapas_Mentais_BCB_2026_FGV.pdf"
-    if mm_html.exists():
+    for v in VIDEOAULAS_CATALOG:
+        if _media_exists(v["path"]):
+            items.append({"type": "video", "title": v["title"], "path": v["path"]})
+    for p in PODCASTS_CATALOG:
+        if _media_exists(p["path"]):
+            items.append({"type": "audio", "title": p["title"], "path": p["path"]})
+    if _media_exists("Mapas_Mentais/Atlas_12_Mapas_Mentais_BCB_2026_FGV.html"):
         items.append({"type": "html", "title": "Atlas de 12 Mapas Mentais (Interativo)", "path": "Mapas_Mentais/Atlas_12_Mapas_Mentais_BCB_2026_FGV.html"})
-    if mm_pdf.exists():
+    if _media_exists("Mapas_Mentais/Atlas_12_Mapas_Mentais_BCB_2026_FGV.pdf"):
         items.append({"type": "pdf", "title": "Atlas de 12 Mapas Mentais (PDF)", "path": "Mapas_Mentais/Atlas_12_Mapas_Mentais_BCB_2026_FGV.pdf"})
     return items
+
+
+@app.before_request
+def _guard_and_init():
+    if request.path == "/health":
+        return None
+    if request.path in ("/login", "/logout"):
+        return None
+    if not _is_authenticated():
+        if request.path.startswith("/api/") or request.path.startswith("/media/"):
+            return jsonify({"error": "Authentication required"}), 401
+        return redirect("/login")
+    if request.path.startswith("/static/"):
+        return None
+    ensure_db()
+    return None
+
+
+@app.route("/health")
+def health():
+    return jsonify({"ok": True, "storage_backend": "postgres" if is_postgres() else "sqlite"})
+
+
+@app.route("/login", methods=["GET", "POST"])
+def login():
+    pw = _get_app_password()
+    if not pw:
+        return redirect("/")
+    error = ""
+    if request.method == "POST":
+        submitted = request.form.get("password", "")
+        if hmac.compare_digest(submitted, pw):
+            session.permanent = True
+            session["auth_ok"] = True
+            session["pw_tag"] = _password_tag(pw)
+            return redirect("/")
+        error = "Senha incorreta. Tente novamente."
+    return render_template("login.html", error=error)
+
+
+@app.route("/logout", methods=["GET", "POST"])
+def logout():
+    session.clear()
+    return redirect("/login" if _get_app_password() else "/")
 
 
 @app.route("/")
@@ -212,13 +258,16 @@ def api_bootstrap():
         t_rows = {r["code"]: dict(r) for r in conn.execute("SELECT * FROM topics").fetchall()}
         w_rows = {r["week_code"]: bool(r["done"]) for r in conn.execute("SELECT * FROM weeks").fetchall()}
         logs = [dict(r) for r in conn.execute("SELECT * FROM study_logs ORDER BY id DESC LIMIT 60").fetchall()]
-        total_min = conn.execute("SELECT COALESCE(SUM(minutes), 0) FROM study_logs").fetchone()[0]
+        total_min_row = conn.execute("SELECT COALESCE(SUM(minutes), 0) AS total_min FROM study_logs").fetchone()
+        total_min = total_min_row["total_min"] if isinstance(total_min_row, dict) else total_min_row[0]
         errors = [dict(r) for r in conn.execute("SELECT * FROM error_notebook ORDER BY id DESC").fetchall()]
         sim_runs = [dict(r) for r in conn.execute("SELECT * FROM simulado_runs ORDER BY id DESC LIMIT 30").fetchall()]
         essays = [dict(r) for r in conn.execute("SELECT * FROM essays ORDER BY id DESC LIMIT 50").fetchall()]
         fc_rows = {r["card_id"]: dict(r) for r in conn.execute("SELECT * FROM flashcard_state").fetchall()}
-        attempts_cnt = conn.execute("SELECT COUNT(*) FROM question_attempts").fetchone()[0]
-        attempts_ok = conn.execute("SELECT COALESCE(SUM(is_correct), 0) FROM question_attempts").fetchone()[0]
+        att_cnt_row = conn.execute("SELECT COUNT(*) AS cnt FROM question_attempts").fetchone()
+        attempts_cnt = att_cnt_row["cnt"] if isinstance(att_cnt_row, dict) else att_cnt_row[0]
+        att_ok_row = conn.execute("SELECT COALESCE(SUM(is_correct), 0) AS ok_cnt FROM question_attempts").fetchone()
+        attempts_ok = att_ok_row["ok_cnt"] if isinstance(att_ok_row, dict) else att_ok_row[0]
         settings = {r["key"]: r["value"] for r in conn.execute("SELECT * FROM settings").fetchall()}
         watched_map = {r["code"]: bool(r["watched"]) for r in conn.execute("SELECT * FROM watched_videos").fetchall()}
         listened_map = {r["code"]: bool(r["listened"]) for r in conn.execute("SELECT * FROM listened_podcasts").fetchall()}
@@ -246,11 +295,11 @@ def api_bootstrap():
 
     weeks_joined = [{**wk, "done": w_rows.get(wk["w"], False)} for wk in WEEKS_PLAN]
     videos_joined = [
-        {**v, "watched": watched_map.get(v["code"], False), "exists": (BASE_DIR / v["path"]).exists()}
+        {**v, "watched": watched_map.get(v["code"], False), "exists": _media_exists(v["path"])}
         for v in VIDEOAULAS_CATALOG
     ]
     podcasts_joined = [
-        {**p, "listened": listened_map.get(p["code"], False), "exists": (BASE_DIR / p["path"]).exists()}
+        {**p, "listened": listened_map.get(p["code"], False), "exists": _media_exists(p["path"])}
         for p in PODCASTS_CATALOG
     ]
 
@@ -268,6 +317,9 @@ def api_bootstrap():
         "essay_prompts": load_essay_prompts(),
         "docs": list_library_docs(),
         "media": _media_index(),
+        "media_urls": MEDIA_MANIFEST,
+        "auth_enabled": bool(_get_app_password()),
+        "storage_backend": "postgres" if is_postgres() else "sqlite",
         "settings": settings,
         "counts": {
             "questions_total": len(get_questions()),
@@ -376,12 +428,12 @@ def api_add_log():
     notes = str(data.get("notes", "")).strip()
     dt = data.get("created_at") or date.today().strftime("%d/%m/%Y")
     with get_db() as conn:
-        cur = conn.execute(
+        row = conn.insert_and_fetch(
+            "study_logs",
             "INSERT INTO study_logs (created_at, discipline, activity_type, minutes, notes) VALUES (?, ?, ?, ?, ?)",
             (dt, disc, act, mins, notes),
         )
         conn.commit()
-        row = dict(conn.execute("SELECT * FROM study_logs WHERE id = ?", (cur.lastrowid,)).fetchone())
     return jsonify(row), 201
 
 
@@ -453,9 +505,8 @@ def api_reset_attempts():
         if src == "ALL":
             conn.execute("DELETE FROM question_attempts")
         else:
-            ids = [q["id"] for q in get_questions() if q["source_group"] == src or q["source_file"] == src]
-            for qid in ids:
-                conn.execute("DELETE FROM question_attempts WHERE question_id = ?", (qid,))
+            ids = [(q["id"],) for q in get_questions() if q["source_group"] == src or q["source_file"] == src]
+            conn.executemany("DELETE FROM question_attempts WHERE question_id = ?", ids)
         conn.commit()
     return jsonify({"ok": True})
 
@@ -498,7 +549,8 @@ def api_submit_simulado():
     passed = 1 if (ger_h >= (ger_t / 2) and esp_h >= (esp_t / 2)) else 0
     created = datetime.now().strftime("%d/%m/%Y %H:%M")
     with get_db() as conn:
-        cur = conn.execute(
+        run = conn.insert_and_fetch(
+            "simulado_runs",
             """
             INSERT INTO simulado_runs
             (created_at, sim_name, total_q, gerais_hits, gerais_total, espec_hits, espec_total, elapsed_min, passed, breakdown_json)
@@ -507,7 +559,6 @@ def api_submit_simulado():
             (created, sim_name, len(qs), ger_h, ger_t, esp_h, esp_t, elapsed_min, passed, json.dumps(breakdown, ensure_ascii=False)),
         )
         conn.commit()
-        run = dict(conn.execute("SELECT * FROM simulado_runs WHERE id = ?", (cur.lastrowid,)).fetchone())
     return jsonify({"run": run, "breakdown": breakdown, "details": details})
 
 
@@ -528,7 +579,8 @@ def api_errors():
     if not mistake or not rule:
         return jsonify({"error": "Preencha o erro e a regra de ouro."}), 400
     with get_db() as conn:
-        cur = conn.execute(
+        row = conn.insert_and_fetch(
+            "error_notebook",
             """
             INSERT INTO error_notebook (created_at, discipline, topic, error_type, mistake, golden_rule, reviewed)
             VALUES (?, ?, ?, ?, ?, ?, 0)
@@ -537,7 +589,6 @@ def api_errors():
         )
         conn.commit()
         _sync_error_md(conn)
-        row = dict(conn.execute("SELECT * FROM error_notebook WHERE id = ?", (cur.lastrowid,)).fetchone())
     return jsonify(row), 201
 
 
@@ -680,7 +731,8 @@ def api_essays():
     rubric = json.dumps(data.get("rubric", {}), ensure_ascii=False)
     created = datetime.now().strftime("%d/%m/%Y %H:%M")
     with get_db() as conn:
-        cur = conn.execute(
+        row = conn.insert_and_fetch(
+            "essays",
             """
             INSERT INTO essays (created_at, prompt_id, title, content, lines_est, score, rubric_json)
             VALUES (?, ?, ?, ?, ?, ?, ?)
@@ -688,7 +740,6 @@ def api_essays():
             (created, pid, title, content, lines_est, score, rubric),
         )
         conn.commit()
-        row = dict(conn.execute("SELECT * FROM essays WHERE id = ?", (cur.lastrowid,)).fetchone())
     return jsonify(row), 201
 
 
@@ -726,65 +777,88 @@ def api_import():
     if "topics" not in data:
         return jsonify({"error": "Invalid backup JSON"}), 400
     with get_db() as conn:
-        for t in data.get("topics", []):
-            conn.execute(
-                """
-                UPDATE topics SET status=?, theory_done=?, rev_7d=?, rev_30d=?, questions_done=?, questions_correct=?, updated_at=?
-                WHERE code=?
-                """,
-                (t["status"], t["theory_done"], t["rev_7d"], t["rev_30d"], t["questions_done"], t["questions_correct"], t.get("updated_at"), t["code"]),
-            )
-        for w in data.get("weeks", []):
-            conn.execute("UPDATE weeks SET done=? WHERE week_code=?", (w["done"], w["week_code"]))
+        conn.executemany(
+            """
+            UPDATE topics SET status=?, theory_done=?, rev_7d=?, rev_30d=?, questions_done=?, questions_correct=?, updated_at=?
+            WHERE code=?
+            """,
+            [(t["status"], t["theory_done"], t["rev_7d"], t["rev_30d"], t["questions_done"], t["questions_correct"], t.get("updated_at"), t["code"]) for t in data.get("topics", [])],
+        )
+        conn.executemany(
+            "UPDATE weeks SET done=? WHERE week_code=?",
+            [(w["done"], w["week_code"]) for w in data.get("weeks", [])],
+        )
         if "study_logs" in data:
             conn.execute("DELETE FROM study_logs")
-            for l in data["study_logs"]:
-                conn.execute("INSERT INTO study_logs (created_at, discipline, activity_type, minutes, notes) VALUES (?, ?, ?, ?, ?)", (l["created_at"], l["discipline"], l["activity_type"], l["minutes"], l.get("notes", "")))
+            conn.executemany(
+                "INSERT INTO study_logs (created_at, discipline, activity_type, minutes, notes) VALUES (?, ?, ?, ?, ?)",
+                [(l["created_at"], l["discipline"], l["activity_type"], l["minutes"], l.get("notes", "")) for l in data["study_logs"]],
+            )
         if "error_notebook" in data:
             conn.execute("DELETE FROM error_notebook")
-            for e in data["error_notebook"]:
-                conn.execute("INSERT INTO error_notebook (created_at, discipline, topic, error_type, mistake, golden_rule, reviewed) VALUES (?, ?, ?, ?, ?, ?, ?)", (e["created_at"], e["discipline"], e["topic"], e["error_type"], e["mistake"], e["golden_rule"], e.get("reviewed", 0)))
+            conn.executemany(
+                "INSERT INTO error_notebook (created_at, discipline, topic, error_type, mistake, golden_rule, reviewed) VALUES (?, ?, ?, ?, ?, ?, ?)",
+                [(e["created_at"], e["discipline"], e["topic"], e["error_type"], e["mistake"], e["golden_rule"], e.get("reviewed", 0)) for e in data["error_notebook"]],
+            )
             _sync_error_md(conn)
         if "flashcard_state" in data:
             conn.execute("DELETE FROM flashcard_state")
-            for f in data["flashcard_state"]:
-                conn.execute("INSERT INTO flashcard_state (card_id, reps, interval_days, ease, due_date, lapses, last_reviewed) VALUES (?, ?, ?, ?, ?, ?, ?)", (f["card_id"], f["reps"], f["interval_days"], f["ease"], f["due_date"], f["lapses"], f.get("last_reviewed")))
+            conn.executemany(
+                "INSERT INTO flashcard_state (card_id, reps, interval_days, ease, due_date, lapses, last_reviewed) VALUES (?, ?, ?, ?, ?, ?, ?)",
+                [(f["card_id"], f["reps"], f["interval_days"], f["ease"], f["due_date"], f["lapses"], f.get("last_reviewed")) for f in data["flashcard_state"]],
+            )
         if "question_attempts" in data:
             conn.execute("DELETE FROM question_attempts")
-            for q in data["question_attempts"]:
-                conn.execute("INSERT INTO question_attempts (question_id, selected, is_correct, answered_at) VALUES (?, ?, ?, ?)", (q["question_id"], q["selected"], q["is_correct"], q["answered_at"]))
+            conn.executemany(
+                "INSERT INTO question_attempts (question_id, selected, is_correct, answered_at) VALUES (?, ?, ?, ?)",
+                [(q["question_id"], q["selected"], q["is_correct"], q["answered_at"]) for q in data["question_attempts"]],
+            )
         if "simulado_runs" in data:
             conn.execute("DELETE FROM simulado_runs")
-            for s in data["simulado_runs"]:
-                conn.execute("INSERT INTO simulado_runs (created_at, sim_name, total_q, gerais_hits, gerais_total, espec_hits, espec_total, elapsed_min, passed, breakdown_json) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)", (s["created_at"], s["sim_name"], s["total_q"], s["gerais_hits"], s["gerais_total"], s["espec_hits"], s["espec_total"], s["elapsed_min"], s["passed"], s["breakdown_json"]))
+            conn.executemany(
+                "INSERT INTO simulado_runs (created_at, sim_name, total_q, gerais_hits, gerais_total, espec_hits, espec_total, elapsed_min, passed, breakdown_json) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
+                [(s["created_at"], s["sim_name"], s["total_q"], s["gerais_hits"], s["gerais_total"], s["espec_hits"], s["espec_total"], s["elapsed_min"], s["passed"], s["breakdown_json"]) for s in data["simulado_runs"]],
+            )
         if "essays" in data:
             conn.execute("DELETE FROM essays")
-            for es in data["essays"]:
-                conn.execute("INSERT INTO essays (created_at, prompt_id, title, content, lines_est, score, rubric_json) VALUES (?, ?, ?, ?, ?, ?, ?)", (es["created_at"], es["prompt_id"], es["title"], es["content"], es["lines_est"], es["score"], es["rubric_json"]))
-        for wv in data.get("watched_videos", []):
-            conn.execute("INSERT INTO watched_videos (code, watched, watched_at) VALUES (?, ?, ?) ON CONFLICT(code) DO UPDATE SET watched = excluded.watched, watched_at = excluded.watched_at", (wv["code"], wv["watched"], wv.get("watched_at")))
-        for lp in data.get("listened_podcasts", []):
-            conn.execute("INSERT INTO listened_podcasts (code, listened, listened_at) VALUES (?, ?, ?) ON CONFLICT(code) DO UPDATE SET listened = excluded.listened, listened_at = excluded.listened_at", (lp["code"], lp["listened"], lp.get("listened_at")))
-        for st in data.get("settings", []):
-            conn.execute("INSERT INTO settings (key, value) VALUES (?, ?) ON CONFLICT(key) DO UPDATE SET value = excluded.value", (st["key"], st["value"]))
+            conn.executemany(
+                "INSERT INTO essays (created_at, prompt_id, title, content, lines_est, score, rubric_json) VALUES (?, ?, ?, ?, ?, ?, ?)",
+                [(es["created_at"], es["prompt_id"], es["title"], es["content"], es["lines_est"], es["score"], es["rubric_json"]) for es in data["essays"]],
+            )
+        conn.executemany(
+            "INSERT INTO watched_videos (code, watched, watched_at) VALUES (?, ?, ?) ON CONFLICT(code) DO UPDATE SET watched = excluded.watched, watched_at = excluded.watched_at",
+            [(wv["code"], wv["watched"], wv.get("watched_at")) for wv in data.get("watched_videos", [])],
+        )
+        conn.executemany(
+            "INSERT INTO listened_podcasts (code, listened, listened_at) VALUES (?, ?, ?) ON CONFLICT(code) DO UPDATE SET listened = excluded.listened, listened_at = excluded.listened_at",
+            [(lp["code"], lp["listened"], lp.get("listened_at")) for lp in data.get("listened_podcasts", [])],
+        )
+        conn.executemany(
+            "INSERT INTO settings (key, value) VALUES (?, ?) ON CONFLICT(key) DO UPDATE SET value = excluded.value",
+            [(st["key"], st["value"]) for st in data.get("settings", [])],
+        )
         conn.commit()
     return jsonify({"ok": True})
 
 
 @app.route("/media/<path:filename>")
 def serve_media(filename: str):
-    target = (BASE_DIR / filename).resolve()
-    if not str(target).startswith(str(BASE_DIR.resolve())) or not target.exists():
+    clean_rel = filename.lstrip("/")
+    target = (BASE_DIR / clean_rel).resolve()
+    if not str(target).startswith(str(BASE_DIR.resolve())):
         abort(404)
     allowed_ext = {".mp4", ".mp3", ".pdf", ".html"}
     if target.suffix.lower() not in allowed_ext:
         abort(403)
-    return send_from_directory(str(target.parent), target.name, conditional=True)
+    if target.exists():
+        return send_from_directory(str(target.parent), target.name, conditional=True)
+    if clean_rel in MEDIA_MANIFEST:
+        return redirect(MEDIA_MANIFEST[clean_rel], code=302)
+    abort(404)
 
-
-init_db()
 
 if __name__ == "__main__":
+    ensure_db()
     port = int(os.environ.get("BCB_PORT", "5050"))
     host = os.environ.get("BCB_HOST", "127.0.0.1")
     print(f"Sistema de Estudos BCB 2026 rodando em http://{host}:{port}")
